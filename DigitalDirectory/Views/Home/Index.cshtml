@@ -1,0 +1,290 @@
+﻿<html>
+<head>
+    <title>Digital Directory</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.1.0/css/all.css" integrity="sha384-lKuwvrZot6UHsBSfcMvOkWwlCMgc0TaWr+30HWe3a4ltaBwTZhyTEggF5tJv8tbt" crossorigin="anonymous">
+    <style type="text/css">
+        ul {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        li {
+            float: left;
+        }
+
+        td {
+            text-align: center;
+            padding: 5px;
+        }
+
+        #customers {
+            font-family: "Trebuchet MS", Arial, Helvetica, sans-serif;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+            #customers td, #customers th {
+                border: 1px solid #ddd;
+                padding: 8px;
+            }
+
+            #customers tr {
+                background-color: #f2f2f2;
+            }
+
+                #customers tr:hover {
+                    background-color: #ddd;
+                }
+
+            #customers th {
+                padding-top: 12px;
+                padding-bottom: 12px;
+                text-align: center;
+                background-color: #4CAF50;
+                color: white;
+            }
+    </style>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#ByName").show();
+            $("#ByDistrict").hide();
+            $("#ResultTable").hide();
+            $("#search_name").click(function () {
+                $("#ByName").show();
+                $("#ByDistrict").hide();
+                $("#ResultTable").hide();
+            });
+            $("#search_district").click(function () {
+                $("#ByName").hide();
+                $("#ByDistrict").show();
+                $("#ResultTable").hide();
+                var url = '@Url.Action("District", "Home")';
+                var i = 1;
+                $.ajax({
+                    type: "POST",
+                    url: url,
+                    data: null,
+                    success: function (data) {
+                        var items = [];
+                        items.push("<option value='1'> Select District </option>");
+                        $.each(data, function () {
+                            items.push("<option value=" + (i++) + ">" + this.Text + "</option>");
+                        });
+                        $("#dddistrict").html(items.join(' '));
+                    }
+                });
+                $("#ddloksabha").html("<option value='1'> Select Loksabha </option>");
+                $("#ddvidhansabha").html("<option value='1'> Select Vidhansabha </option>");
+                $("#ddmandal").html("<option value='1'> Select Mandal </option>");
+            });
+            $("#dddistrict").change(function () {
+                var district = $("#dddistrict option:selected").text();
+                var url = '@Url.Action("Loksabha", "Home")';
+                var i = 1;
+                $.ajax({
+                    type: "POST",
+                    url: url,
+                    data: { value: district },
+                    success: function (data) {
+                        var items = [];
+                        items.push("<option value='1'> Select Loksabha </option>");
+                        $.each(data, function () {
+                            items.push("<option value=" + (i++) + ">" + this.Text + "</option>");
+                        });
+                        $("#ddloksabha").html(items.join(' '));
+                    }
+                });
+            });
+            $("#ddloksabha").change(function () {
+                var district = $("#ddloksabha option:selected").text();
+                var url = '@Url.Action("Vidhansabha", "Home")';
+                var i = 1;
+                $.ajax({
+                    type: "POST",
+                    url: url,
+                    data: { value: district },
+                    success: function (data) {
+                        var items = [];
+                        items.push("<option value='1'> Select Vidhansabha </option>");
+                        $.each(data, function () {
+                            items.push("<option value=" + (i++) + ">" + this.Text + "</option>");
+                        });
+                        $("#ddvidhansabha").html(items.join(' '));
+                    }
+                });
+            });
+            $("#ddvidhansabha").change(function () {
+                var district = $("#ddvidhansabha option:selected").text();
+                var url = '@Url.Action("Mandal", "Home")';
+                var i = 1;
+                $.ajax({
+                    type: "POST",
+                    url: url,
+                    data: { value: district },
+                    success: function (data) {
+                        var items = [];
+                        items.push("<option value='1'> Select Mandal </option>");
+                        $.each(data, function () {
+                            items.push("<option value=" + (i++) + ">" + this.Text + "</option>");
+                        });
+                        $("#ddmandal").html(items.join(' '));
+                    }
+                });
+            });
+            $("#search_id").click(function () {
+                $("#ByDistrict").hide();
+                $("#ByName").hide();
+                $("#ResultTable").show();
+                var district = $("#dddistrict option:selected").text();
+                var loksabha = $("#ddloksabha option:selected").text();
+                var vidhansabha = $("#ddvidhansabha option:selected").text();
+                var mandal = $("#ddmandal option:selected").text();
+
+
+
+                if (district == " Select District ") {
+                    alert("Please select District");
+                    $("#ResultTable").hide();
+                    $("#ByDistrict").show();
+                    return;
+                }
+
+                else if (loksabha == " Select Loksabha ") {
+                    var url = '@Url.Action("SearchByDistrict", "Home")';
+                    var dataval = { value: district };
+                }
+                else if (loksabha != " Select Loksabha " && vidhansabha == " Select Vidhansabha ") {
+                    var url = '@Url.Action("SearchByLoksabha", "Home")';
+                    var dataval = { value: district, value1: loksabha };
+                }
+                else if (loksabha != "Select Loksabha" && vidhansabha != " Select Vidhansabha " && mandal == " Select Mandal ") {
+                    var url = '@Url.Action("SearchByVidhansabha", "Home")';
+                    var dataval = { value: district, value1: loksabha, value2: vidhansabha };
+                }
+                else if (loksabha != "Select Loksabha" && vidhansabha != " Select Vidhansabha " && mandal != " Select Mandal ") {
+                    var url = '@Url.Action("SearchByMandal", "Home")';
+                        var dataval = { value: district, value1: loksabha, value2: vidhansabha, value3: mandal };
+                    }
+                var htmltext = "<table id='customers'><tr><th><b>Name</b></th><th><b>Mobile No</b></th><th><b>WhatsApp No</b></th><th><b>Email ID</b></th><th><b>Qualification</b></th><th><b>Profession</b></th><th><b>FacebookID</b></th><th><b>TwitterID</b></th><th><b>Responsibility</b></th><th><b>Address</b></th><th><b>Loksabha</b></th><th><b>Vidhansabha</b></th><th><b>Mandal</b></th></tr>";
+                $.ajax({
+                    type: "POST",
+                    url: url,
+                    data: dataval,
+                    success: function (data) {
+                        var items = [];
+                        $.each(data, function () {
+                            items.push("<tr><td>" + this.Name + "</td><td>" + this.Mobile + "</td><td>" + this.WhatsApp + "</td><td>" + this.Email + "</td><td>" + this.Qualification + "</td><td>" + this.Profession + "</td><td><a href=" + this.Facebook + ">" + this.Facebook + "</a></td><td><a href=" + this.Twitter + ">" + this.Twitter + "</a></td><td>" + this.Responsibility + "</td><td>" + this.Address + "</td><td>" + this.Loksabha + "</td><td>" + this.Vidhansabha + "</td><td>" + this.Mandal + "</td></tr>");
+                        });
+                        $("#ResultTable").html(htmltext + items.join(' ') + "</table>");
+                    }
+                });
+
+            });
+            $("#search_btn").click(function () {
+                $("#ByDistrict").hide();
+                $("#ByName").hide();
+                $("#ResultTable").show();
+                var name = $("#nametxt").val();
+
+                if (name == "") {
+                    alert("Please Provide Name to search");
+                    $("#ResultTable").hide();
+                    $("#ByName").show();
+                    return;
+                }
+                var htmltext = "<table id='customers'><tr><th><b>Name</b></th><th><b>Mobile No</b></th><th><b>WhatsApp No</b></th><th><b>Email ID</b></th><th><b>Qualification</b></th><th><b>Profession</b></th><th><b>FacebookID</b></th><th><b>TwitterID</b></th><th><b>Responsibility</b></th><th><b>Address</b></th><th><b>Loksabha</b></th><th><b>Vidhansabha</b></th><th><b>Mandal</b></th></tr>";
+                $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("SearchByName", "Home")',
+                    data: { value: name },
+                    success: function (data) {
+                        var items = [];
+                        $.each(data, function () {
+                            items.push("<tr><td>" + this.Name + "</td><td>" + this.Mobile + "</td><td>" + this.WhatsApp + "</td><td>" + this.Email + "</td><td>" + this.Qualification + "</td><td>" + this.Profession + "</td><td><a href=" + this.Facebook + ">" + this.Facebook + "</a></td><td><a href=" + this.Twitter + ">" + this.Twitter + "</a></td><td>" + this.Responsibility + "</td><td>" + this.Address + "</td><td>" + this.Loksabha + "</td><td>" + this.Vidhansabha + "</td><td>" + this.Mandal + "</td></tr>");
+                        });
+                        $("#ResultTable").html(htmltext + items.join(' ') + "</table>");
+                    }
+                });
+            });
+
+        });
+    </script>
+</head>
+<body>
+    <div style="background-color: #ff9933; width: 100%; height: 100%;">
+
+        <ul style="background-color: green; height: 25%;">
+            <li style="width: 35%;">
+                <img src="~/Images/Digital.png" style="width: 70%; margin-left: 18%; margin-top: 5%; height: 65%;">
+            </li>
+            <li style="width: 35%; margin-top: 2%;">
+                <img src="~/Images/MainLogo.jpg" style="margin-top: 5%; width: 95%;">
+            </li>
+            <li style="width: 30%;">
+                <img src="~/Images/Logo.jpg" style="margin-top: 4%; height: 80%; width: 45%; margin-left: 2%;">
+            </li>
+        </ul>
+        <ul style="background-color: white; height: 7%;">
+            <li style="width: 50%;">
+                <i id="search_name" class="fas fa-search" style="margin-top: 3%; height: 60%; width: 20%; margin-left: 65%;margin-bottom:5%;;font-size:large"><b> Search By Name </b></i>
+                @*<img id="search_name" src="~/Images/search.jpg" style="margin-top: 30px; height: 60%; width: 20%; margin-left: 65%;" />*@
+                
+            </li>
+            <li style="width: 50%;">
+                @*<img id="search_district" src="~/Images/search1.jpg" style="margin-top: 30px; height: 60%; width: 20%; margin-left: 5%;" />*@
+                <i id="search_district" class="fas fa-search" style="margin-top: 3%; height: 60%; width: 20%;margin-bottom:5%;font-size:large ">
+                <b>Search By District</b>
+                    </i>
+            </li>
+        </ul>
+        <div id="ByName">
+            <ul style="background-color: #ff9933; height: 60%;">
+                <li style="width: 40%;">
+                    <h3 style="font-size: xx-large; margin-left: 85%; margin-top: 4%"></h3>
+                </li>
+                <li style="width: 50%;">
+                   @* <input type="Text" id="nametxt" style="width: 30%; height: 7%; margin-top: 3%; margin-left: 5%; font-size: 18px;" />*@
+                    <input id="nametxt" type="text" placeholder="Enter Name" style="width: 35%; height: 7%; margin-top: 3%; font-size: 18px;"  />
+                    <i id="search_btn" class="fa fa-search" style="font-size:x-large;margin-left: 2%"></i>
+                    @*<input type="button" value="Search" id="search_btn" style="width: 10%; height: 7%; margin-top: 3%; margin-left: 7%; font-size: 18px;" />*@
+                </li>
+            </ul>
+        </div>
+        <div id="ByDistrict" style="margin-left: 4%">
+            <ul style="background-color: #ff9933; height: 60%;">
+                <li style="width: 20%;">
+                    <select id="dddistrict" style="margin-bottom: 0px; margin-top: 4%; width: 100%; height: 7%">
+                        <option value='1'>Select District</option>
+                    </select>
+                </li>
+                <li style="width: 20%;">
+                    <select id="ddloksabha" style="margin-bottom: 0px; margin-top: 4%; width: 100%; height: 7%">
+                        <option value='1'>Select Loksabha</option>
+                    </select>
+                </li>
+                <li style="width: 20%;">
+                    <select id="ddvidhansabha" style="margin-bottom: 0px; margin-top: 4%; width: 100%; height: 7%">
+                        <option value='1'>Select Vidhansabha</option>
+                    </select>
+                </li>
+                <li style="width: 20%;">
+                    <select id="ddmandal" style="margin-bottom: 0px; margin-top: 4%; width: 100%; height: 7%">
+                        <option value='1'>Select Mandal</option>
+                    </select>
+                </li>
+                <li style="width: 20%;">
+                    @*<input type="button" value="Search" id="search_id" style="width: 50%; height: 7%; margin-top: 4%; margin-left: 7%; font-size: 18px;" />*@
+                     <i id="search_id" class="fas fa-search" style="width: 50%; height: 7%; margin-top: 7%; margin-left: 8%; font-size:x-large;"></i>
+                </li>
+            </ul>
+        </div>
+
+        <div id="ResultTable" style="background-color: #ff9933; height: 50%; margin-left: 5%; margin-top: 4%; overflow: scroll; overflow-y: auto; width: 90%">
+        </div>
+
+    </div>
+</body>
+</html>
